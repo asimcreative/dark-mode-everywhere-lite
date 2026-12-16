@@ -1,0 +1,42 @@
+{
+  "name": "dark-mode-everywhere-lite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight dark mode extension for Chrome, Edge and Brave: per-site dark mode with smart image and video handling, brightness and contrast sliders, allow and deny lists and a keyboard shortcut. Leaves sites that are already dark alone.",
+  "keywords": [
+    "chrome-extension",
+    "manifest-v3",
+    "dark-mode",
+    "dark-theme",
+    "night-mode",
+    "accessibility",
+    "eye-strain"
+  ],
+  "homepage": "https://github.com/asimcreative/dark-mode-everywhere-lite#readme",
+  "bugs": {
+    "url": "https://github.com/asimcreative/dark-mode-everywhere-lite/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asimcreative/dark-mode-everywhere-lite.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Muhammad Asim Saleem",
+    "url": "https://www.asimsaleem.dev"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "smoke": "node scripts/smoke.js",
+    "zip": "node scripts/zip.js",
+    "icons": "node scripts/build-icons.js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "playwright": "^1.66.0",
+    "sharp": "^0.35.6"
+  }
+}
