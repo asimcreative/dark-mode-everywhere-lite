@@ -87,24 +87,15 @@
     });
   }
 
+  // Without the "tabs" permission the popup cannot see the tab's address, so
+  // one message covers both cases where the page does not answer.
   function showNotice() {
-    const url = tab && tab.url ? tab.url : '';
     ui.notice.hidden = false;
-    ui.host.textContent = url ? safeHost(url) : 'This page';
-    if (/^https?:/i.test(url)) {
-      ui.noticeText.textContent = 'This tab was open before the extension was installed or updated. Reload it to use dark mode here.';
-      ui.reload.hidden = false;
-    } else {
-      ui.noticeText.textContent = 'Browser pages, the extension store and local files cannot be changed by extensions.';
-    }
-  }
-
-  function safeHost(url) {
-    try {
-      return new URL(url).host || url;
-    } catch (e) {
-      return url;
-    }
+    ui.host.textContent = 'This page';
+    ui.noticeText.textContent =
+      'Dark mode cannot run on this page. Browser pages and the extension store are off limits to every extension. ' +
+      'If this is a normal website that was open before the extension was installed or updated, reload it.';
+    ui.reload.hidden = false;
   }
 
   async function showShortcut() {
