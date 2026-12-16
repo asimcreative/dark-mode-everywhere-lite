@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#5b4ff0" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Dark Mode Everywhere Lite" />
-    <meta property="og:description" content="Dark mode for every website, with natural photos and video, per-site control and a keyboard shortcut. No tracking, one permission." />
+    <meta property="og:description" content="Dark mode for every website, with natural photos and video, per-site control and a keyboard shortcut. No tracking. Uses the storage permission and runs on all http and https sites." />
     <meta property="og:url" content="https://asimcreative.github.io/dark-mode-everywhere-lite/" />
     <meta property="og:image" content="https://asimcreative.github.io/dark-mode-everywhere-lite/extension/icons/icon-128.png" />
     <meta name="twitter:card" content="summary" />
@@ -201,7 +201,7 @@
           </div>
           <ul class="badges" aria-label="Highlights">
             <li>Manifest V3</li>
-            <li>One permission: storage</li>
+            <li>Permissions: storage + all sites</li>
             <li>No tracking</li>
             <li>MIT license</li>
           </ul>
@@ -254,7 +254,7 @@
             <div class="card"><h3>Per-site control</h3><p>"Always dark" and "never dark" lists with <code class="inline">*.example.com</code> wildcards. The most specific rule wins.</p></div>
             <div class="card"><h3>Brightness and contrast</h3><p>Sliders from 50% to 150%, as defaults or per site, with a live preview while you drag.</p></div>
             <div class="card"><h3>Keyboard shortcut</h3><p><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> toggles the current site. Add a second shortcut to pause everywhere.</p></div>
-            <div class="card"><h3>Light and private</h3><p>One permission (<code class="inline">storage</code>), no network requests, no analytics. A few kilobytes of plain JavaScript.</p></div>
+            <div class="card"><h3>Light and private</h3><p>Uses the <code class="inline">storage</code> permission and a content script on all http and https sites, so Chrome asks to "Read and change all your data on all websites". It sends nothing anywhere: no network requests, no analytics. A few kilobytes of plain JavaScript.</p></div>
           </div>
         </section>
 

@@ -103,3 +103,17 @@ test('extension code makes no network requests and loads no remote code', () => 
     }
   }
 });
+
+test('README and the demo page state the real permissions, not "one permission"', () => {
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  for (const [name, text] of [['README.md', readme], ['index.html', page]]) {
+    assert.doesNotMatch(text, /\bone (api )?permission\b/i, `${name} undersells the access the extension needs`);
+    assert.match(text, /storage/, `${name} names the storage permission`);
+    assert.match(text, /all http and https sites/i, `${name} says the content script runs on every site`);
+    assert.match(text, /Read and change all your data on all websites/, `${name} quotes the Chrome install warning`);
+  }
+  const intro = readme.split('\n\n')[1];
+  assert.match(intro, /`storage` permission/, 'the README intro names the permission');
+  assert.match(intro, /all http and https sites/, 'the README intro mentions the content script');
+});

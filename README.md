@@ -1,10 +1,10 @@
 # Dark Mode Everywhere Lite: dark mode extension for Chrome, Edge and Brave
 
-A lightweight dark mode extension that turns any website dark, keeps photos and video looking natural, and leaves sites that already have a dark theme alone. Per-site on/off, brightness and contrast sliders, allow and deny lists, and an `Alt+Shift+D` keyboard shortcut. One permission, no tracking.
+A lightweight dark mode extension that turns any website dark, keeps photos and video looking natural, and leaves sites that already have a dark theme alone. Per-site on/off, brightness and contrast sliders, allow and deny lists, and an `Alt+Shift+D` keyboard shortcut. It uses the `storage` permission and a content script that runs on all http and https sites, which Chrome shows at install as "Read and change all your data on all websites". No tracking, no network requests.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-5b4ff0.svg)](extension/manifest.json)
-[![Permissions: storage](https://img.shields.io/badge/permissions-storage-7b6cff.svg)](#permissions)
+[![Permissions: storage and all sites](https://img.shields.io/badge/permissions-storage%20%2B%20all%20sites-7b6cff.svg)](#permissions)
 [![Live demo](https://img.shields.io/badge/demo-live-17133a.svg)](https://asimcreative.github.io/dark-mode-everywhere-lite/)
 
 **Live demo:** https://asimcreative.github.io/dark-mode-everywhere-lite/ (try the effect on a sample page, no install needed)
@@ -22,7 +22,7 @@ Most of the web is still bright white, which is hard on the eyes at night. Big d
 - **Explains itself.** The popup says why a site is dark or not: "On by default", "Off: on your never dark list (example.com)", "This site already looks dark".
 - **Fullscreen video** is shown without the filter.
 - **Backup:** export and import settings as JSON, or reset everything.
-- **Private and small:** one API permission (`storage`), no network requests, no analytics, about 35 KB zipped, plain JavaScript with no build step.
+- **Private and small:** the `storage` permission plus a content script on all http and https sites (it has to run on every page to darken it), no network requests, no analytics, about 35 KB zipped, plain JavaScript with no build step.
 
 ## Install
 
@@ -89,7 +89,7 @@ Change or add shortcuts at `chrome://extensions/shortcuts` (the options page has
 | Permission | Why it is needed |
 | --- | --- |
 | `storage` | Saves your settings, lists and per-site values on your device. |
-| Content script on `http://*/*` and `https://*/*` | Dark mode has to be applied as each page starts loading, on every site. Chrome lists this as "Read and change your data on all websites". The script only reads the host name and the page's background colors, and adds one stylesheet. |
+| Content script on `http://*/*` and `https://*/*` | Dark mode has to be applied as each page starts loading, on every site. Chrome lists this as "Read and change all your data on all websites". The script only reads the host name and the page's background colors, and adds one stylesheet. |
 
 There is no `tabs`, `scripting`, `history`, `cookies` or network permission, and the content script never runs in iframes, on browser pages or on local files.
 
@@ -166,7 +166,7 @@ test/                 unit tests and the dark fixture page
 
 ### Tests
 
-`npm test` covers host and wildcard parsing, rule precedence, toggling, per-site values, color parsing (including the `oklch()` colors Tailwind 4 uses), dark-page detection on jsdom documents, the stylesheet and background-image marking, and the real content script running in jsdom against an in-memory `chrome.storage`. A manifest test guards the single permission, every referenced file, the developer credit and the absence of network code.
+`npm test` covers host and wildcard parsing, rule precedence, toggling, per-site values, color parsing (including the `oklch()` colors Tailwind 4 uses), dark-page detection on jsdom documents, the stylesheet and background-image marking, and the real content script running in jsdom against an in-memory `chrome.storage`. A manifest test guards the permission list (`storage` only), the content script matches, every referenced file, the developer credit and the absence of network code.
 
 `npm run smoke` serves `index.html` and a dark fixture page under two host names (`light.test` and `dark.test`, mapped to a local server), loads the unpacked extension in Playwright's Chromium, and checks the painted result from real screenshots (dark page background, photo still blue), dark-site detection and memory, the page switching its own theme, the popup switch, sliders, "use the default" and pause, the shortcut handler, the options page lists and defaults, settings export, the notice on a `chrome://` page, and the demo page at 360px. Set `HEADED=1` to watch, `SMOKE_SCREENSHOTS=<dir>` to save screenshots, or `CHROMIUM_PATH` to use a specific Chromium. Branded Google Chrome no longer accepts `--load-extension`, so use Playwright's Chromium (`npx playwright install chromium`).
 
