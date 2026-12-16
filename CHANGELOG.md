@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-16
+
+### Fixed
+
+- The README headline, badge and feature list and the demo page (`index.html`) said "one permission". They now state what the extension really needs: the `storage` permission and a content script on all http and https sites, which Chrome shows at install as "Read and change all your data on all websites".
+
+### Added
+
+- A test that keeps the README and the demo page from claiming "one permission" again.
+
 ## 1.0.0 - 2026-12-16
 
 First public release.
