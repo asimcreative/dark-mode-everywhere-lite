@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dark Mode Everywhere Lite</title>
+    <link rel="stylesheet" href="../ui/base.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img class="logo" src="../icons/icon-32.png" width="24" height="24" alt="" />
+      <h1>Dark Mode Lite</h1>
+      <button id="open-options" class="icon-btn" type="button" title="Options" aria-label="Options">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+          <circle cx="16" cy="7" r="2" />
+          <circle cx="10" cy="17" r="2" />
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="card site" aria-labelledby="site-label">
+        <div class="row">
+          <div class="row-text">
+            <span id="site-label" class="label">Dark mode on this site</span>
+            <span id="host" class="host">…</span>
+          </div>
+          <input id="site-toggle" class="switch" type="checkbox" role="switch" aria-labelledby="site-label" disabled />
+        </div>
+        <p id="reason" class="reason" role="status" aria-live="polite"></p>
+        <button id="use-default" class="link-btn small" type="button" hidden>Use the default for this site</button>
+      </section>
+
+      <section id="notice" class="card notice" hidden>
+        <p id="notice-text"></p>
+        <button id="reload" class="btn" type="button" hidden>Reload page</button>
+      </section>
+
+      <fieldset id="adjust" class="card adjust" disabled>
+        <legend class="sr-only">Brightness and contrast for this site</legend>
+        <div class="slider">
+          <div class="slider-head">
+            <label for="brightness">Brightness</label>
+            <output id="brightness-value" for="brightness">100%</output>
+          </div>
+          <input id="brightness" type="range" min="50" max="150" step="1" value="100" />
+        </div>
+        <div class="slider">
+          <div class="slider-head">
+            <label for="contrast">Contrast</label>
+            <output id="contrast-value" for="contrast">100%</output>
+          </div>
+          <input id="contrast" type="range" min="50" max="150" step="1" value="100" />
+        </div>
+        <p class="adjust-foot">
+          <span id="adjust-scope" class="muted">Using your default values</span>
+          <button id="reset-adjust" class="link-btn small" type="button" hidden>Reset</button>
+        </p>
+      </fieldset>
+
+      <section class="card everywhere">
+        <div class="row">
+          <label for="enabled" class="label">Dark mode everywhere</label>
+          <input id="enabled" class="switch" type="checkbox" role="switch" />
+        </div>
+        <p class="muted small">Turn off to pause on every site at once.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="shortcut"><kbd id="shortcut" hidden></kbd> <button id="set-shortcut" class="link-btn small" type="button">Set shortcut</button></span>
+      <span class="credit">Developed by <a href="https://www.asimsaleem.dev" target="_blank" rel="noopener">Asim Saleem</a></span>
+    </footer>
+
+    <script src="../lib/sites.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
