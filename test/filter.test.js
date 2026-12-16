@@ -65,7 +65,7 @@ test('markBackgrounds marks raster background images only, never html or body', 
 test('markBackgrounds respects its element limit and tolerates style errors', () => {
   const window = bgDom();
   const doc = window.document;
-  assert.equal(filter.markBackgrounds(doc.documentElement, (el) => window.getComputedStyle(el), 4), 1, "html, head, body, then the hero");
+  assert.equal(filter.markBackgrounds(doc.documentElement, (el) => window.getComputedStyle(el), 4), 1, 'html, head, body, then the hero');
   const boom = () => {
     throw new Error('detached');
   };
