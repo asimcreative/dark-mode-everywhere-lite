@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dark Mode Everywhere Lite: free dark mode extension for Chrome, Edge and Brave</title>
+    <meta name="description" content="Free, open source dark mode extension for Chrome, Edge and Brave. Turns any website dark, keeps photos and video natural, skips sites that are already dark. Per-site lists, brightness and contrast sliders, Alt+Shift+D shortcut." />
+    <link rel="canonical" href="https://asimcreative.github.io/dark-mode-everywhere-lite/" />
+    <meta name="theme-color" content="#5b4ff0" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Dark Mode Everywhere Lite" />
+    <meta property="og:description" content="Dark mode for every website, with natural photos and video, per-site control and a keyboard shortcut. No tracking, one permission." />
+    <meta property="og:url" content="https://asimcreative.github.io/dark-mode-everywhere-lite/" />
+    <meta property="og:image" content="https://asimcreative.github.io/dark-mode-everywhere-lite/extension/icons/icon-128.png" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/png" href="extension/icons/icon-32.png" />
+    <style>
+      :root {
+        --accent: #5b4ff0;
+        --accent-strong: #4337d6;
+        --accent-ink: #fff;
+        --bg: #fbfbfe;
+        --surface: #ffffff;
+        --surface-2: #f1f0fa;
+        --border: #dedde9;
+        --text: #17152b;
+        --muted: #55536b;
+        --focus: 0 0 0 3px rgba(91, 79, 240, 0.45);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --accent: #a49bff;
+          --accent-strong: #bdb6ff;
+          --accent-ink: #120f2e;
+          --bg: #0f0e18;
+          --surface: #181726;
+          --surface-2: #222035;
+          --border: #312f47;
+          --text: #ebeaf5;
+          --muted: #a3a1ba;
+          --focus: 0 0 0 3px rgba(164, 155, 255, 0.5);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --accent: #a49bff;
+        --accent-strong: #bdb6ff;
+        --accent-ink: #120f2e;
+        --bg: #0f0e18;
+        --surface: #181726;
+        --surface-2: #222035;
+        --border: #312f47;
+        --text: #ebeaf5;
+        --muted: #a3a1ba;
+        --focus: 0 0 0 3px rgba(164, 155, 255, 0.5);
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      html { background: var(--bg); }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      }
+      a { color: var(--accent-strong); }
+      :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 6px; }
+      .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+      .skip { position: absolute; left: -999px; top: 8px; padding: 8px 12px; background: var(--surface); }
+      .skip:focus { left: 8px; z-index: 10; }
+      header.site {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 16px 0;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
+      .brand img { border-radius: 8px; }
+      .theme-pick { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--surface); }
+      .theme-pick button {
+        border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px;
+        padding: 4px 12px; border-radius: 999px; cursor: pointer;
+      }
+      .theme-pick button[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
+      .hero { padding: 36px 0 28px; display: grid; gap: 16px; }
+      .hero h1 { margin: 0; font-size: clamp(30px, 6vw, 50px); line-height: 1.1; letter-spacing: -0.02em; }
+      .hero p { margin: 0; font-size: 19px; color: var(--muted); max-width: 680px; }
+      .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+        border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+        color: var(--text); font-weight: 650; text-decoration: none; cursor: pointer; font-size: 15px;
+      }
+      .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .badges { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 4px 0 0; list-style: none; }
+      .badges li { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+      section { padding: 28px 0; }
+      h2 { font-size: 26px; margin: 0 0 14px; letter-spacing: -0.01em; }
+      .demo { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; }
+      .controls {
+        display: grid; gap: 16px; padding: 18px; border: 1px solid var(--border);
+        border-radius: 16px; background: var(--surface);
+      }
+      .control-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 650; }
+      .slider { display: grid; gap: 4px; }
+      .slider-head { display: flex; justify-content: space-between; font-weight: 600; }
+      .slider output { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+      input[type='range'] { width: 100%; accent-color: var(--accent); }
+      .switch {
+        appearance: none; position: relative; width: 46px; height: 26px; margin: 0; flex: none;
+        border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
+      }
+      .switch::after {
+        content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+        background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.15s;
+      }
+      .switch:checked { background: var(--accent); border-color: var(--accent); }
+      .switch:checked::after { transform: translateX(20px); }
+      .note { font-size: 14px; color: var(--muted); margin: 0; }
+
+      /* The sample "website" is always light, like most of the web. */
+      .browser { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
+      .browser-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+      .browser-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+      .browser-bar .url { margin-left: 8px; font-size: 13px; color: var(--muted); }
+      .mock { background: #ffffff; color: #1c1b29; padding: 20px; transition: filter 0.2s; }
+      .mock h3 { margin: 0 0 6px; font-size: 22px; }
+      .mock p { margin: 0 0 12px; color: #4a4860; }
+      .mock a { color: #1a5fd0; }
+      .mock .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+      .mock .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #eef4ff; color: #1a5fd0; }
+      .mock .tag.green { background: #e7f7ee; color: #137a4b; }
+      .mock .tag.red { background: #fdecea; color: #b3261e; }
+      .mock figure { margin: 0 0 14px; }
+      .mock img { display: block; width: 100%; height: auto; border-radius: 10px; }
+      .mock figcaption { font-size: 13px; color: #6b6980; margin-top: 4px; }
+      .mock .banner {
+        display: flex; align-items: flex-end; min-height: 110px; padding: 12px; border-radius: 10px; margin-bottom: 14px;
+        background: #3a7bd5 url('assets/sample-photo.png') center 70% / cover no-repeat; color: #fff; font-weight: 700;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      }
+      .mock .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      .mock .buy { padding: 8px 14px; border-radius: 8px; background: #5b4ff0; color: #fff; font-weight: 700; border: 0; }
+      .mock code { padding: 2px 6px; border-radius: 6px; background: #f3f2f8; font-size: 13px; }
+      .mock .icon { width: 22px; height: 22px; color: #1c1b29; }
+
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+      .card { padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+      .card h3 { margin: 0 0 6px; font-size: 17px; }
+      .card p { margin: 0; color: var(--muted); font-size: 15px; }
+      ol.steps { padding-left: 22px; margin: 0; display: grid; gap: 6px; }
+      kbd {
+        font: 13px/1 ui-monospace, 'Cascadia Code', Consolas, monospace; padding: 3px 6px; border-radius: 6px;
+        border: 1px solid var(--border); border-bottom-width: 2px; background: var(--surface-2);
+      }
+      code.inline { font: 14px ui-monospace, 'Cascadia Code', Consolas, monospace; padding: 1px 5px; border-radius: 5px; background: var(--surface-2); }
+      details { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px 16px; }
+      details + details { margin-top: 10px; }
+      summary { cursor: pointer; font-weight: 650; }
+      details p { margin: 8px 0 0; color: var(--muted); }
+      footer.site {
+        margin-top: 24px; padding: 24px 0 36px; border-top: 1px solid var(--border);
+        display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; color: var(--muted); font-size: 15px;
+      }
+      @media (max-width: 760px) {
+        .demo { grid-template-columns: 1fr; }
+        .controls { order: -1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="wrap">
+      <header class="site">
+        <a class="brand" href="./">
+          <img src="extension/icons/icon-32.png" width="32" height="32" alt="" />
+          <span>Dark Mode Everywhere Lite</span>
+        </a>
+        <div class="theme-pick" role="group" aria-label="Theme of this page">
+          <button type="button" data-theme-choice="system" aria-pressed="true">Auto</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+      </header>
+
+      <main id="main">
+        <div class="hero">
+          <h1>Dark mode for every website, without the ugly parts</h1>
+          <p>A lightweight, free dark mode extension for Chrome, Edge and Brave. It turns bright sites dark, keeps photos and video looking natural, and steps aside on sites that already have a dark theme.</p>
+          <div class="cta">
+            <a class="btn btn-primary" href="https://github.com/asimcreative/dark-mode-everywhere-lite">Get it on GitHub</a>
+            <a class="btn" href="#try">Try the effect</a>
+          </div>
+          <ul class="badges" aria-label="Highlights">
+            <li>Manifest V3</li>
+            <li>One permission: storage</li>
+            <li>No tracking</li>
+            <li>MIT license</li>
+          </ul>
+        </div>
+
+        <section id="try" aria-labelledby="try-title">
+          <h2 id="try-title">Try it on a sample page</h2>
+          <div class="demo">
+            <div class="browser">
+              <div class="browser-bar" aria-hidden="true"><span></span><span></span><span></span><span class="url">shop.example.com/blog/sunset-sailing</span></div>
+              <article id="mock" class="mock" aria-label="Sample website">
+                <h3>Sunset sailing on the Arabian Sea</h3>
+                <div class="tags"><span class="tag">Travel</span><span class="tag green">In stock</span><span class="tag red">Sale</span></div>
+                <p>Most of the web is still bright white. Turn on dark mode with the switch: the text and the page go dark, while <a href="#try">links</a> keep their hue and the photo below keeps its real colors.</p>
+                <figure>
+                  <img id="sample-photo" src="assets/sample-photo.png" width="640" height="400" alt="Illustration of a sailing boat at sunset with mountains behind the sea" />
+                  <figcaption>Photos are inverted back, so they look the way they were taken.</figcaption>
+                </figure>
+                <div id="sample-banner" class="banner">Background images are restored too</div>
+                <div class="row">
+                  <button class="buy" type="button">Book a trip</button>
+                  <code>Alt+Shift+D</code>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18" /></svg>
+                </div>
+              </article>
+            </div>
+            <div class="controls">
+              <div class="control-row">
+                <label for="demo-on">Dark mode</label>
+                <input id="demo-on" class="switch" type="checkbox" role="switch" />
+              </div>
+              <div class="slider">
+                <div class="slider-head"><label for="demo-brightness">Brightness</label><output id="demo-brightness-value" for="demo-brightness">100%</output></div>
+                <input id="demo-brightness" type="range" min="50" max="150" value="100" />
+              </div>
+              <div class="slider">
+                <div class="slider-head"><label for="demo-contrast">Contrast</label><output id="demo-contrast-value" for="demo-contrast">100%</output></div>
+                <input id="demo-contrast" type="range" min="50" max="150" value="100" />
+              </div>
+              <p class="note">This preview uses the same filter and media rules as the extension. With the extension installed, this whole page goes dark too. Pick "Dark" at the top and it steps aside, because the page is then already dark.</p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="features-title">
+          <h2 id="features-title">Features</h2>
+          <div class="grid">
+            <div class="card"><h3>Natural photos and video</h3><p>Images, video, canvas, embeds and background images are inverted back. SVG icons follow the text so they stay visible.</p></div>
+            <div class="card"><h3>Respects dark sites</h3><p>Sites that already use a dark design, or a dark theme that follows your system, are left alone and remembered.</p></div>
+            <div class="card"><h3>Per-site control</h3><p>"Always dark" and "never dark" lists with <code class="inline">*.example.com</code> wildcards. The most specific rule wins.</p></div>
+            <div class="card"><h3>Brightness and contrast</h3><p>Sliders from 50% to 150%, as defaults or per site, with a live preview while you drag.</p></div>
+            <div class="card"><h3>Keyboard shortcut</h3><p><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> toggles the current site. Add a second shortcut to pause everywhere.</p></div>
+            <div class="card"><h3>Light and private</h3><p>One permission (<code class="inline">storage</code>), no network requests, no analytics. A few kilobytes of plain JavaScript.</p></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="install-title">
+          <h2 id="install-title">Install</h2>
+          <ol class="steps">
+            <li>Download or clone <a href="https://github.com/asimcreative/dark-mode-everywhere-lite">the repository</a>.</li>
+            <li>Open <code class="inline">chrome://extensions</code> (Edge: <code class="inline">edge://extensions</code>) and turn on Developer mode.</li>
+            <li>Click <strong>Load unpacked</strong> and choose the <code class="inline">extension</code> folder.</li>
+            <li>Pin the icon, open any bright site, and press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> to switch it off or on.</li>
+          </ol>
+        </section>
+
+        <section aria-labelledby="faq-title">
+          <h2 id="faq-title">FAQ</h2>
+          <details>
+            <summary>Why does it ask to "read and change" websites?</summary>
+            <p>To make a page dark before it is painted, the extension needs a small script on every web page. It only reads the page's colors and adds one stylesheet. It sends nothing anywhere.</p>
+          </details>
+          <details>
+            <summary>How is this different from Chrome's forced dark mode?</summary>
+            <p>The browser flag applies to every site and cannot be changed per site. This extension can be switched per site, remembers your choices, has brightness and contrast controls, and skips sites that are already dark.</p>
+          </details>
+          <details>
+            <summary>A site looks wrong. What can I do?</summary>
+            <p>Press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> on it, or add it to the "never dark" list in the options. Reports with the site address are welcome on GitHub.</p>
+          </details>
+        </section>
+      </main>
+
+      <footer class="site">
+        <span>Built by <a href="https://www.asimsaleem.dev">Asim Saleem</a></span>
+        <span><a href="https://github.com/asimcreative/dark-mode-everywhere-lite">Source on GitHub</a> · MIT license</span>
+      </footer>
+    </div>
+
+    <script src="extension/lib/filter.js"></script>
+    <script>
+      (function () {
+        'use strict';
+        var root = document.documentElement;
+        var KEY = 'dml-demo-theme';
+
+        // Page theme: Auto follows the system, Light and Dark override it.
+        var buttons = document.querySelectorAll('[data-theme-choice]');
+        function applyTheme(choice) {
+          if (choice === 'light' || choice === 'dark') root.setAttribute('data-theme', choice);
+          else root.removeAttribute('data-theme');
+          buttons.forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-choice') === (choice || 'system')));
+          });
+        }
+        var saved = null;
+        try {
+          saved = localStorage.getItem(KEY);
+        } catch (e) {}
+        applyTheme(saved);
+        buttons.forEach(function (b) {
+          b.addEventListener('click', function () {
+            var choice = b.getAttribute('data-theme-choice');
+            applyTheme(choice);
+            try {
+              if (choice === 'system') localStorage.removeItem(KEY);
+              else localStorage.setItem(KEY, choice);
+            } catch (e) {}
+          });
+        });
+
+        // Preview: the extension's own media list, scoped to the sample page.
+        var filter = window.DarkModeLite.filter;
+        var media = ':is(' + filter.MEDIA.concat('.banner').join(', ') + ')';
+        var style = document.createElement('style');
+        style.textContent =
+          '.mock.is-dark ' + media + ' { filter: invert(1) hue-rotate(180deg); }\n' +
+          '.mock.is-dark ' + media + ' ' + media + ' { filter: none; }';
+        document.head.appendChild(style);
+
+        var mock = document.getElementById('mock');
+        var on = document.getElementById('demo-on');
+        var b = document.getElementById('demo-brightness');
+        var c = document.getElementById('demo-contrast');
+        function update() {
+          document.getElementById('demo-brightness-value').textContent = b.value + '%';
+          document.getElementById('demo-contrast-value').textContent = c.value + '%';
+          mock.classList.toggle('is-dark', on.checked);
+          mock.style.filter = on.checked
+            ? 'invert(1) hue-rotate(180deg) brightness(' + b.value / 100 + ') contrast(' + c.value / 100 + ')'
+            : '';
+        }
+        [on, b, c].forEach(function (el) {
+          el.addEventListener('input', update);
+          el.addEventListener('change', update);
+        });
+        update();
+      })();
+    </script>
+  </body>
+</html>
