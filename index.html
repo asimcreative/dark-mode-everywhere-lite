@@ -121,7 +121,10 @@
       .browser { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
       .browser-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
       .browser-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
-      .browser-bar .url { margin-left: 8px; font-size: 13px; color: var(--muted); }
+      .browser-bar span.url {
+        width: auto; height: auto; border-radius: 0; background: none; min-width: 0;
+        margin-left: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
       .mock { background: #ffffff; color: #1c1b29; padding: 20px; transition: filter 0.2s; }
       .mock h3 { margin: 0 0 6px; font-size: 22px; }
       .mock p { margin: 0 0 12px; color: #4a4860; }
@@ -161,6 +164,9 @@
         margin-top: 24px; padding: 24px 0 36px; border-top: 1px solid var(--border);
         display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; color: var(--muted); font-size: 15px;
       }
+      @media (max-width: 440px) {
+        .brand .long { display: none; }
+      }
       @media (max-width: 760px) {
         .demo { grid-template-columns: 1fr; }
         .controls { order: -1; }
@@ -176,7 +182,7 @@
       <header class="site">
         <a class="brand" href="./">
           <img src="extension/icons/icon-32.png" width="32" height="32" alt="" />
-          <span>Dark Mode Everywhere Lite</span>
+          <span>Dark Mode <span class="long">Everywhere </span>Lite</span>
         </a>
         <div class="theme-pick" role="group" aria-label="Theme of this page">
           <button type="button" data-theme-choice="system" aria-pressed="true">Auto</button>
