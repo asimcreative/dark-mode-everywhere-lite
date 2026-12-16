@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## 1.0.0 - 2026-12-16
+
+First public release.
+
+### Added
+
+- Dark mode for any website with one CSS filter on the page root (`invert(1) hue-rotate(180deg)`), applied at `document_start` to avoid a white flash.
+- Smart media handling: photos, `<picture>`, video, canvas, iframes, embeds and raster background images are inverted back so they keep their real colors. SVG images are left to follow the text, because they are almost always icons and logos.
+- Detection of sites that already have a dark design (sampled backgrounds, `color-scheme`, light body text), with a per-site memory so those sites do not flash on the next visit. Sites that switch their own theme are measured again.
+- Brightness and contrast sliders (50% to 150%), as defaults in the options and per site from the popup, with live preview.
+- "Always dark" and "never dark" lists with `*.example.com` wildcards, where the most specific entry wins.
+- Popup with a per-site switch, a sentence explaining why a site is on or off, "use the default" and a pause-everywhere switch.
+- Keyboard shortcut `Alt+Shift+D` to toggle the current site, and an optional shortcut to pause or resume everywhere. An "OFF" badge shows while paused.
+- Options page with defaults, list editing with validation, per-site values, shortcut overview, settings export/import and reset.
+- Fullscreen video is shown without the filter.
+- Demo page (`index.html`) to try the extension and its preview without installing it.
