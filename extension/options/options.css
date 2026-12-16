@@ -1,0 +1,311 @@
+body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+  font-size: 15px;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.page-head img {
+  border-radius: 10px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
+.page-head p {
+  margin: 2px 0 0;
+}
+
+main {
+  display: grid;
+  gap: 16px;
+}
+
+.panel {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.muted,
+.hint {
+  color: var(--muted);
+}
+
+.hint {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.field {
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.field:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.choice {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.choice input {
+  accent-color: var(--accent);
+}
+
+.look {
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  gap: 20px;
+  align-items: start;
+}
+
+.sliders {
+  display: grid;
+  gap: 14px;
+}
+
+.slider {
+  display: grid;
+  gap: 6px;
+}
+
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.slider output {
+  color: var(--muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.preview-wrap {
+  margin: 0;
+}
+
+/* A tiny light "page" shown through the same filter the extension uses. */
+.preview {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: #1d1d27;
+  font-size: 12px;
+  filter: invert(1) hue-rotate(180deg) brightness(var(--b, 1)) contrast(var(--c, 1));
+}
+
+.p-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.p-bar span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e0dfe8;
+}
+
+.p-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.p-text {
+  color: #4a4860;
+  margin: 2px 0 8px;
+}
+
+.p-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.p-photo {
+  width: 92px;
+  height: 56px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #7ec8ff 0%, #ffd27e 55%, #2f8f4e 56%, #1f6e3a 100%);
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.p-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #5b4ff0;
+  color: #fff;
+  font-weight: 600;
+}
+
+.preview-wrap figcaption {
+  margin-top: 6px;
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.list {
+  display: grid;
+  gap: 6px;
+}
+
+.count {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 13px;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  font: 13px/1.5 var(--mono);
+}
+
+code {
+  font: 13px var(--mono);
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+
+.errors {
+  margin: 10px 0 0;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+label.btn:focus-within {
+  box-shadow: var(--focus);
+}
+
+.danger {
+  color: var(--danger);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+td:last-child {
+  text-align: right;
+}
+
+.shortcuts {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.shortcuts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.status {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.status.show {
+  opacity: 1;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+@media (max-width: 640px) {
+  .look,
+  .lists {
+    grid-template-columns: 1fr;
+  }
+}
