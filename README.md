@@ -2,11 +2,7 @@
 
 A lightweight dark mode extension that turns any website dark, keeps photos and video looking natural, and leaves sites that already have a dark theme alone. Per-site on/off, brightness and contrast sliders, allow and deny lists, and an `Alt+Shift+D` keyboard shortcut. It uses the `storage` permission and a content script that runs on all http and https sites, which Chrome shows at install as "Read and change all your data on all websites". No tracking, no network requests.
 
-[![CI](https://github.com/asimcreative/dark-mode-everywhere-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/dark-mode-everywhere-lite/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Manifest V3](https://img.shields.io/badge/manifest-v3-5b4ff0.svg)](extension/manifest.json)
-[![Permissions: storage and all sites](https://img.shields.io/badge/permissions-storage%20%2B%20all%20sites-7b6cff.svg)](#permissions)
-[![Live demo](https://img.shields.io/badge/demo-live-17133a.svg)](https://asimcreative.github.io/dark-mode-everywhere-lite/)
+[![CI](https://github.com/asimcreative/dark-mode-everywhere-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/dark-mode-everywhere-lite/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Manifest V3](https://img.shields.io/badge/manifest-v3-5b4ff0.svg)](extension/manifest.json) [![Permissions: storage and all sites](https://img.shields.io/badge/permissions-storage%20%2B%20all%20sites-7b6cff.svg)](#permissions) [![Live demo](https://img.shields.io/badge/demo-live-17133a.svg)](https://asimcreative.github.io/dark-mode-everywhere-lite/)
 
 **Live demo:** https://asimcreative.github.io/dark-mode-everywhere-lite/ (try the effect on a sample page, no install needed)
 
@@ -118,20 +114,15 @@ Nothing leaves your browser. Settings stay in local extension storage, there are
 
 ## FAQ
 
-**Does it slow pages down?**
-The work per page is one stylesheet and one measurement of a few points. Background images are found with a capped scan when the page loads and as new content arrives. A CSS filter is composited by the GPU.
+**Does it slow pages down?** The work per page is one stylesheet and one measurement of a few points. Background images are found with a capped scan when the page loads and as new content arrives. A CSS filter is composited by the GPU.
 
-**Why do some images look inverted?**
-SVG images and icons are intentionally left to follow the text color. If a photo looks inverted, it is probably an SVG or drawn with CSS; add the site to "never dark" or open an issue with the address.
+**Why do some images look inverted?** SVG images and icons are intentionally left to follow the text color. If a photo looks inverted, it is probably an SVG or drawn with CSS; add the site to "never dark" or open an issue with the address.
 
-**Can I make only a few sites dark?**
-Yes: in the options choose **Normal by default**, then list the sites under **Always dark**, or press `Alt+Shift+D` on them.
+**Can I make only a few sites dark?** Yes: in the options choose **Normal by default**, then list the sites under **Always dark**, or press `Alt+Shift+D` on them.
 
-**Does it sync between my computers?**
-No. Settings stay on the device. Use **Export settings** and **Import settings** to copy them.
+**Does it sync between my computers?** No. Settings stay on the device. Use **Export settings** and **Import settings** to copy them.
 
-**Does it work in Firefox?**
-Not yet. The code is plain WebExtension JavaScript, so a Firefox build is on the roadmap.
+**Does it work in Firefox?** Not yet. The code is plain WebExtension JavaScript, so a Firefox build is on the roadmap.
 
 ## Development
 
