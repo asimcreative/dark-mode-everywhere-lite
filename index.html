@@ -3,17 +3,104 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dark Mode Everywhere Lite: free dark mode extension for Chrome, Edge and Brave</title>
-    <meta name="description" content="Free, open source dark mode extension for Chrome, Edge and Brave. Turns any website dark, keeps photos and video natural, skips sites that are already dark. Per-site lists, brightness and contrast sliders, Alt+Shift+D shortcut." />
+    <title>Dark Mode Everywhere Lite: Dark Mode Extension for Chrome</title>
+    <meta name="description" content="Free, open-source dark mode extension for Chrome, Edge and Brave. Darkens any website, keeps photos natural, skips dark sites, per-site on/off." />
     <link rel="canonical" href="https://asimcreative.github.io/dark-mode-everywhere-lite/" />
     <meta name="theme-color" content="#5b4ff0" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Dark Mode Everywhere Lite" />
+    <meta property="og:title" content="Dark Mode Everywhere Lite: dark mode extension for Chrome" />
     <meta property="og:description" content="Dark mode for every website, with natural photos and video, per-site control and a keyboard shortcut. No tracking. Uses the storage permission and runs on all http and https sites." />
     <meta property="og:url" content="https://asimcreative.github.io/dark-mode-everywhere-lite/" />
-    <meta property="og:image" content="https://asimcreative.github.io/dark-mode-everywhere-lite/extension/icons/icon-128.png" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://asimcreative.github.io/dark-mode-everywhere-lite/docs/screenshot.png" />
+    <meta property="og:image:alt" content="The Dark Mode Everywhere Lite demo page with a sample website, a dark mode switch and brightness and contrast sliders" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="extension/icons/icon-32.png" />
+    <script type="application/ld+json">
+    [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Dark Mode Everywhere Lite",
+        "url": "https://asimcreative.github.io/dark-mode-everywhere-lite/",
+        "description": "Free, open-source dark mode extension for Chrome, Edge and Brave. Turns any website dark with one CSS filter, keeps photos and video natural, skips sites that are already dark, with per-site lists, brightness and contrast sliders and an Alt+Shift+D shortcut.",
+        "applicationCategory": "BrowserApplication",
+        "operatingSystem": "Chrome, Microsoft Edge, Brave (Chromium 105 or newer)",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "image": "https://asimcreative.github.io/dark-mode-everywhere-lite/docs/screenshot.png",
+        "screenshot": "https://asimcreative.github.io/dark-mode-everywhere-lite/docs/popup-light.png",
+        "codeRepository": "https://github.com/asimcreative/dark-mode-everywhere-lite",
+        "license": "https://opensource.org/licenses/MIT",
+        "author": {
+          "@type": "Person",
+          "name": "Muhammad Asim Saleem",
+          "url": "https://www.asimsaleem.dev",
+          "sameAs": [
+            "https://github.com/asimcreative",
+            "https://www.linkedin.com/in/asimcreative"
+          ]
+        }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does it ask to \"read and change\" websites?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To make a page dark before it is painted, the extension needs a small script on every web page. It only reads the page's colors and adds one stylesheet. It sends nothing anywhere: no network requests and no analytics, and your settings stay in the browser's extension storage."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I install it from GitHub?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It is not on the Chrome Web Store yet. Download or clone the repository, open chrome://extensions, turn on Developer mode, click Load unpacked and choose the extension folder."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the keyboard shortcuts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Alt+Shift+D turns dark mode off or on for the current site. You can add a second shortcut to pause dark mode everywhere, and change both at chrome://extensions/shortcuts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which browsers are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Chrome, Edge and Brave version 105 or newer (Manifest V3). There is no Firefox build yet."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is this different from Chrome's forced dark mode?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The browser flag applies to every site and cannot be changed per site. This extension can be switched per site, remembers your choices, has brightness and contrast controls, and skips sites that are already dark."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "A site looks wrong. What can I do?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Press Alt+Shift+D on it, or add it to the \"never dark\" list in the options. Reports with the site address are welcome on GitHub."
+            }
+          }
+        ]
+      }
+    ]
+    </script>
     <style>
       :root {
         --accent: #5b4ff0;
@@ -66,7 +153,7 @@
       }
       a { color: var(--accent-strong); }
       :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 6px; }
-      .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+      .wrap { padding-inline: clamp(16px, 3vw, 48px); }
       .skip { position: absolute; left: -999px; top: 8px; padding: 8px 12px; background: var(--surface); }
       .skip:focus { left: 8px; z-index: 10; }
       header.site {
@@ -81,9 +168,13 @@
         padding: 4px 12px; border-radius: 999px; cursor: pointer;
       }
       .theme-pick button[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
-      .hero { padding: 36px 0 28px; display: grid; gap: 16px; }
+      .hero { padding: 36px 0 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: center; }
+      .hero-text { display: grid; gap: 16px; }
+      .hero-shot { margin: 0; text-align: center; }
+      .hero-shot img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 14px; }
+      .hero-shot figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
       .hero h1 { margin: 0; font-size: clamp(30px, 6vw, 50px); line-height: 1.1; letter-spacing: -0.02em; }
-      .hero p { margin: 0; font-size: 19px; color: var(--muted); max-width: 680px; }
+      .hero p { margin: 0; font-size: 19px; color: var(--muted); }
       .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
       .btn {
         display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
@@ -146,6 +237,15 @@
       .mock code { padding: 2px 6px; border-radius: 6px; background: #f3f2f8; font-size: 13px; }
       .mock .icon { width: 22px; height: 22px; color: #1c1b29; }
 
+      @media (min-width: 1100px) {
+        .mock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); column-gap: 24px; align-content: start; }
+        .mock > * { grid-column: 1; }
+        .mock > figure { grid-column: 2; grid-row: 1 / span 5; margin: 0; }
+      }
+      .info-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+      .about p { margin: 0; }
+      .faq { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 10px 14px; align-items: start; }
+      .faq details + details { margin-top: 0; }
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
       .card { padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
       .card h3 { margin: 0 0 6px; font-size: 17px; }
@@ -168,7 +268,8 @@
         .brand .long { display: none; }
       }
       @media (max-width: 760px) {
-        .demo { grid-template-columns: 1fr; }
+        .demo, .hero, .info-row { grid-template-columns: 1fr; }
+        .faq { grid-template-columns: 1fr; }
         .controls { order: -1; }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -193,6 +294,7 @@
 
       <main id="main">
         <div class="hero">
+          <div class="hero-text">
           <h1>Dark mode for every website, without the ugly parts</h1>
           <p>A lightweight, free dark mode extension for Chrome, Edge and Brave. It turns bright sites dark, keeps photos and video looking natural, and steps aside on sites that already have a dark theme.</p>
           <div class="cta">
@@ -205,6 +307,11 @@
             <li>No tracking</li>
             <li>MIT license</li>
           </ul>
+          </div>
+          <figure class="hero-shot">
+            <img src="docs/popup-light.png" width="340" height="432" alt="The Dark Mode Everywhere Lite popup with the per-site switch, brightness and contrast sliders and the Alt+Shift+D shortcut" />
+            <figcaption>The extension popup.</figcaption>
+          </figure>
         </div>
 
         <section id="try" aria-labelledby="try-title">
@@ -215,7 +322,7 @@
               <article id="mock" class="mock" aria-label="Sample website">
                 <h3>Sunset sailing on the Arabian Sea</h3>
                 <div class="tags"><span class="tag">Travel</span><span class="tag green">In stock</span><span class="tag red">Sale</span></div>
-                <p>Most of the web is still bright white. Turn on dark mode with the switch: the text and the page go dark, while <a href="#try">links</a> keep their hue and the photo below keeps its real colors.</p>
+                <p>Most of the web is still bright white. Turn on dark mode with the switch: the text and the page go dark, while <a href="#try">links</a> keep their hue and the photo keeps its real colors.</p>
                 <figure>
                   <img id="sample-photo" src="assets/sample-photo.png" width="640" height="400" alt="Illustration of a sailing boat at sunset with mountains behind the sea" />
                   <figcaption>Photos are inverted back, so they look the way they were taken.</figcaption>
@@ -258,6 +365,7 @@
           </div>
         </section>
 
+        <div class="info-row">
         <section aria-labelledby="install-title">
           <h2 id="install-title">Install</h2>
           <ol class="steps">
@@ -268,20 +376,40 @@
           </ol>
         </section>
 
+        <section id="about" class="about" aria-labelledby="about-title">
+          <h2 id="about-title">About this tool</h2>
+          <p>Dark Mode Everywhere Lite is a free, open-source browser extension for people who read a lot of bright websites, built by <a href="https://www.asimsaleem.dev">Muhammad Asim Saleem</a>. It darkens pages with one CSS filter, inverts photos and video back so they look natural, and leaves sites that already have a dark theme alone. The preview above uses the same filter and media rules as the extension.</p>
+        </section>
+        </div>
+
         <section aria-labelledby="faq-title">
           <h2 id="faq-title">FAQ</h2>
-          <details>
-            <summary>Why does it ask to "read and change" websites?</summary>
-            <p>To make a page dark before it is painted, the extension needs a small script on every web page. It only reads the page's colors and adds one stylesheet. It sends nothing anywhere.</p>
-          </details>
-          <details>
-            <summary>How is this different from Chrome's forced dark mode?</summary>
-            <p>The browser flag applies to every site and cannot be changed per site. This extension can be switched per site, remembers your choices, has brightness and contrast controls, and skips sites that are already dark.</p>
-          </details>
-          <details>
-            <summary>A site looks wrong. What can I do?</summary>
-            <p>Press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> on it, or add it to the "never dark" list in the options. Reports with the site address are welcome on GitHub.</p>
-          </details>
+          <div class="faq">
+            <details open>
+              <summary>Why does it ask to "read and change" websites?</summary>
+              <p>To make a page dark before it is painted, the extension needs a small script on every web page. It only reads the page's colors and adds one stylesheet. It sends nothing anywhere: no network requests and no analytics, and your settings stay in the browser's extension storage.</p>
+            </details>
+            <details open>
+              <summary>How do I install it from GitHub?</summary>
+              <p>It is not on the Chrome Web Store yet. Download or clone the repository, open <code class="inline">chrome://extensions</code>, turn on Developer mode, click Load unpacked and choose the extension folder.</p>
+            </details>
+            <details open>
+              <summary>What are the keyboard shortcuts?</summary>
+              <p><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> turns dark mode off or on for the current site. You can add a second shortcut to pause dark mode everywhere, and change both at <code class="inline">chrome://extensions/shortcuts</code>.</p>
+            </details>
+            <details open>
+              <summary>Which browsers are supported?</summary>
+              <p>Chrome, Edge and Brave version 105 or newer (Manifest V3). There is no Firefox build yet.</p>
+            </details>
+            <details open>
+              <summary>How is this different from Chrome's forced dark mode?</summary>
+              <p>The browser flag applies to every site and cannot be changed per site. This extension can be switched per site, remembers your choices, has brightness and contrast controls, and skips sites that are already dark.</p>
+            </details>
+            <details open>
+              <summary>A site looks wrong. What can I do?</summary>
+              <p>Press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> on it, or add it to the "never dark" list in the options. Reports with the site address are welcome on GitHub.</p>
+            </details>
+          </div>
         </section>
       </main>
 

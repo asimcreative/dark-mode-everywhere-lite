@@ -1,10 +1,18 @@
 # Dark Mode Everywhere Lite: dark mode extension for Chrome, Edge and Brave
 
-A lightweight dark mode extension that turns any website dark, keeps photos and video looking natural, and leaves sites that already have a dark theme alone. Per-site on/off, brightness and contrast sliders, allow and deny lists, and an `Alt+Shift+D` keyboard shortcut. It uses the `storage` permission and a content script that runs on all http and https sites, which Chrome shows at install as "Read and change all your data on all websites". No tracking, no network requests.
+Dark Mode Everywhere Lite is a free, open-source, lightweight dark mode extension for Chrome, Edge and Brave, built by [Muhammad Asim Saleem](https://www.asimsaleem.dev), that turns any website dark, keeps photos and video looking natural, and leaves sites that already have a dark theme alone. Per-site on/off, brightness and contrast sliders, allow and deny lists, and an `Alt+Shift+D` keyboard shortcut. It uses the `storage` permission and a content script that runs on all http and https sites, which Chrome shows at install as "Read and change all your data on all websites". No tracking, no network requests.
 
 [![CI](https://github.com/asimcreative/dark-mode-everywhere-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/dark-mode-everywhere-lite/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Manifest V3](https://img.shields.io/badge/manifest-v3-5b4ff0.svg)](extension/manifest.json) [![Permissions: storage and all sites](https://img.shields.io/badge/permissions-storage%20%2B%20all%20sites-7b6cff.svg)](#permissions) [![Live demo](https://img.shields.io/badge/demo-live-17133a.svg)](https://asimcreative.github.io/dark-mode-everywhere-lite/)
 
 **Live demo:** https://asimcreative.github.io/dark-mode-everywhere-lite/ (try the effect on a sample page, no install needed)
+
+**Install:** `git clone https://github.com/asimcreative/dark-mode-everywhere-lite.git`, then load the `extension` folder unpacked ([steps below](#install)). It is not on the Chrome Web Store yet.
+
+| Popup, light theme | Popup, dark theme |
+| --- | --- |
+| ![Dark Mode Everywhere Lite popup with the per-site switch, brightness and contrast sliders, the pause-everywhere switch and the Alt+Shift+D shortcut](docs/popup-light.png) | ![Dark Mode Everywhere Lite popup in dark theme](docs/popup-dark.png) |
+
+![Dark Mode Everywhere Lite demo page with the extension popup and a sample website to try the dark mode filter on](docs/screenshot.png)
 
 Most of the web is still bright white, which is hard on the eyes at night. Big dark mode extensions rewrite every color on the page and can slow sites down; the browser's forced dark flag cannot be switched per site. Dark Mode Everywhere Lite takes the simple, fast route: one CSS filter on the page, smart handling of media, and clear per-site control.
 
@@ -114,15 +122,41 @@ Nothing leaves your browser. Settings stay in local extension storage, there are
 
 ## FAQ
 
-**Does it slow pages down?** The work per page is one stylesheet and one measurement of a few points. Background images are found with a capped scan when the page loads and as new content arrives. A CSS filter is composited by the GPU.
+### What data does the extension read, and does it send anything?
 
-**Why do some images look inverted?** SVG images and icons are intentionally left to follow the text color. If a photo looks inverted, it is probably an SVG or drawn with CSS; add the site to "never dark" or open an issue with the address.
+The content script runs on all http and https sites so it can darken pages before they are painted. It reads only the page's colors (to tell whether a site is already dark) and adds one stylesheet. It makes no network requests and has no analytics, and your settings and site lists stay in the browser's extension storage on this device.
 
-**Can I make only a few sites dark?** Yes: in the options choose **Normal by default**, then list the sites under **Always dark**, or press `Alt+Shift+D` on them.
+### How do I install it from GitHub?
 
-**Does it sync between my computers?** No. Settings stay on the device. Use **Export settings** and **Import settings** to copy them.
+It is not on the Chrome Web Store yet. Download or clone this repository, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `extension` folder. Full steps are in [Install](#install).
 
-**Does it work in Firefox?** Not yet. The code is plain WebExtension JavaScript, so a Firefox build is on the roadmap.
+### What are the keyboard shortcuts?
+
+`Alt+Shift+D` turns dark mode off or on for the current site. You can assign a second shortcut to pause or resume dark mode everywhere. Both can be changed at `chrome://extensions/shortcuts`.
+
+### Which browsers are supported?
+
+Chrome, Edge and Brave version 105 or newer (Manifest V3). There is no Firefox build yet; see the last question.
+
+### Does it slow pages down?
+
+The work per page is one stylesheet and one measurement of a few points. Background images are found with a capped scan when the page loads and as new content arrives. A CSS filter is composited by the GPU.
+
+### Why do some images look inverted?
+
+SVG images and icons are intentionally left to follow the text color. If a photo looks inverted, it is probably an SVG or drawn with CSS; add the site to "never dark" or open an issue with the address.
+
+### Can I make only a few sites dark?
+
+Yes: in the options choose **Normal by default**, then list the sites under **Always dark**, or press `Alt+Shift+D` on them.
+
+### Does it sync between my computers?
+
+No. Settings stay on the device. Use **Export settings** and **Import settings** to copy them.
+
+### Does it work in Firefox?
+
+Not yet. The code is plain WebExtension JavaScript, so a Firefox build is on the roadmap.
 
 ## Development
 
