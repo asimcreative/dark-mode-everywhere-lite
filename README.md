@@ -2,6 +2,7 @@
 
 A lightweight dark mode extension that turns any website dark, keeps photos and video looking natural, and leaves sites that already have a dark theme alone. Per-site on/off, brightness and contrast sliders, allow and deny lists, and an `Alt+Shift+D` keyboard shortcut. It uses the `storage` permission and a content script that runs on all http and https sites, which Chrome shows at install as "Read and change all your data on all websites". No tracking, no network requests.
 
+[![CI](https://github.com/asimcreative/dark-mode-everywhere-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/dark-mode-everywhere-lite/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-5b4ff0.svg)](extension/manifest.json)
 [![Permissions: storage and all sites](https://img.shields.io/badge/permissions-storage%20%2B%20all%20sites-7b6cff.svg)](#permissions)
