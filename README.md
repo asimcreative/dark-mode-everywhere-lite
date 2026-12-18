@@ -180,7 +180,7 @@ extension/
   background.js       shortcuts and the paused badge
   content/content.js  applies dark mode on each page
   lib/sites.js        settings, lists, wildcards, decide(), toggleSite()
-  lib/color.js        CSS color parsing (rgb, hex, hsl, color(srgb), oklab, oklch) and luminance
+  lib/color.js        CSS color parsing (rgb, hex, hsl, color(srgb), color(display-p3), oklab, oklch, lab, lch) and luminance
   lib/detect.js       "is this page already dark?"
   lib/filter.js       the stylesheet and background-image markers
   popup/, options/, ui/, icons/

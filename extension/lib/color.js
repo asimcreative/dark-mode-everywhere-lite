@@ -1,7 +1,7 @@
 // CSS color parsing and WCAG relative luminance, used to tell whether a
 // page already has a dark design. Handles the forms getComputedStyle()
-// returns in Chromium (rgb, rgba, color(srgb ...), oklab, oklch) plus hex,
-// hsl and a few keywords.
+// returns in Chromium (rgb, rgba, color(srgb ...), color(display-p3 ...),
+// oklab, oklch, lab, lch) plus hex, hsl and a few keywords.
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -84,6 +84,36 @@
     return rgba(srgbFromLinear(clamp01(r)) * 255, srgbFromLinear(clamp01(g)) * 255, srgbFromLinear(clamp01(bl)) * 255, alpha);
   }
 
+  /** Linear-light XYZ (D65) to sRGB, clipped to the sRGB gamut. */
+  function fromXyzD65(x, y, z, alpha) {
+    var r = 3.2409699419045226 * x - 1.537383177570094 * y - 0.4986107602930034 * z;
+    var g = -0.9692436362808796 * x + 1.8759675015077202 * y + 0.04155505740717559 * z;
+    var b = 0.05563007969699366 * x - 0.20397695888897652 * y + 1.0569715142428786 * z;
+    return rgba(srgbFromLinear(clamp01(r)) * 255, srgbFromLinear(clamp01(g)) * 255, srgbFromLinear(clamp01(b)) * 255, alpha);
+  }
+
+  /** CIE Lab (D50, as CSS lab() and lch() use) to sRGB. */
+  function fromLab(L, a, b, alpha) {
+    var e = 216 / 24389;
+    var k = 24389 / 27;
+    var fy = (L + 16) / 116;
+    var fx = fy + a / 500;
+    var fz = fy - b / 200;
+    var xr = Math.pow(fx, 3) > e ? Math.pow(fx, 3) : (116 * fx - 16) / k;
+    var yr = L > k * e ? Math.pow(fy, 3) : L / k;
+    var zr = Math.pow(fz, 3) > e ? Math.pow(fz, 3) : (116 * fz - 16) / k;
+    var x = (xr * 0.3457) / 0.3585;
+    var y = yr;
+    var z = (zr * (1 - 0.3457 - 0.3585)) / 0.3585;
+    // Bradford adaptation from D50 to D65.
+    return fromXyzD65(
+      0.955473421488075 * x - 0.02309845494876471 * y + 0.06325924320057072 * z,
+      -0.0283697093338637 * x + 1.0099953980813041 * y + 0.021041441191917323 * z,
+      0.012314014864481998 * x - 0.020507649298898964 * y + 1.330365926242124 * z,
+      alpha
+    );
+  }
+
   function hslToRgb(h, s, l) {
     h = ((h % 360) + 360) % 360;
     s = clamp01(s);
@@ -147,7 +177,7 @@
     if (fn === 'color') {
       var parts = body.trim().split(/\s+/);
       var space = parts.shift();
-      if (space !== 'srgb' && space !== 'srgb-linear') return null;
+      if (space !== 'srgb' && space !== 'srgb-linear' && space !== 'display-p3') return null;
       var cs = splitArgs(parts.join(' '));
       if (cs.values.length !== 3) return null;
       var vals = cs.values.map(function (t) {
@@ -157,6 +187,16 @@
       if (space === 'srgb-linear') vals = vals.map(function (x) {
         return srgbFromLinear(clamp01(x));
       });
+      if (space === 'display-p3') {
+        // Same transfer curve as sRGB, wider primaries: go through XYZ.
+        var lin = vals.map(linearFromSrgb);
+        return fromXyzD65(
+          0.4865709486482162 * lin[0] + 0.26566769316909306 * lin[1] + 0.1982172852343625 * lin[2],
+          0.2289745640697488 * lin[0] + 0.6917385218365064 * lin[1] + 0.079286914093745 * lin[2],
+          0.04511338185890264 * lin[1] + 1.043944368900976 * lin[2],
+          cs.alpha
+        );
+      }
       return rgba(vals[0] * 255, vals[1] * 255, vals[2] * 255, cs.alpha);
     }
 
@@ -178,6 +218,26 @@
       }
       if (isNaN(A) || isNaN(B)) return null;
       return fromOklab(L, A, B, o.alpha);
+    }
+
+    if (fn === 'lab' || fn === 'lch') {
+      var w = splitArgs(body);
+      if (w.values.length !== 3) return null;
+      var labL = num(w.values[0], 100);
+      if (isNaN(labL) || isNaN(w.alpha)) return null;
+      var labA;
+      var labB;
+      if (fn === 'lab') {
+        labA = num(w.values[1], 125);
+        labB = num(w.values[2], 125);
+      } else {
+        var labC = num(w.values[1], 150);
+        var labH = w.values[2] === 'none' ? 0 : (hueDegrees(w.values[2]) * Math.PI) / 180;
+        labA = labC * Math.cos(labH);
+        labB = labC * Math.sin(labH);
+      }
+      if (isNaN(labA) || isNaN(labB)) return null;
+      return fromLab(labL, labA, labB, w.alpha);
     }
 
     return null;
