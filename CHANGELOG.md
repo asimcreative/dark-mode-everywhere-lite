@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Dark design detection ignored backgrounds written as `lab()`, `lch()` or `color(display-p3 ...)`. Chromium returns those from `getComputedStyle` as written, the color parser returned nothing for them, and such a background counted as transparent, so a dark site styled that way could be inverted to light. They are now converted to sRGB (within 1 step of what Chromium paints).
+
 ## 1.0.1 - 2026-12-16
 
 ### Fixed
