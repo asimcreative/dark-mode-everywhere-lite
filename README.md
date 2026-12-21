@@ -107,7 +107,7 @@ Nothing leaves your browser. Settings stay in local extension storage, there are
 1. `content/content.js` runs at `document_start` on every web page (top frame), with the pure helpers in `lib/` loaded before it.
 2. It reads your settings from `chrome.storage.local` and decides with `sites.decide()` whether the site should be dark.
 3. When it should, it adds one `<style>` element and a `data-dark-mode-lite` attribute on `<html>`. Every rule in that stylesheet is scoped to the attribute, so removing it restores the page exactly.
-4. The stylesheet inverts the root element and inverts media a second time; media nested inside media is reset so nothing is inverted twice. A `MutationObserver` marks new elements with raster background images.
+4. The stylesheet inverts the root element and inverts media a second time; media nested inside media is reset so nothing is inverted twice. A `MutationObserver` marks new elements with raster background images, and checks an element again when its `style` or `class` changes (lazy loaders, sliders).
 5. After the DOM is ready (and again on `load`), `detect.detectPageIsDark()` samples the background at five points of the viewport with `elementsFromPoint`, composites translucent layers, considers `color-scheme` and light body text, and votes. Our own styles are switched off while measuring.
 6. The popup and the shortcut talk to the content script with `chrome.runtime` messages; settings changes reach every open tab through `chrome.storage.onChanged`.
 

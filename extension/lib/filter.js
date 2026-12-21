@@ -74,6 +74,17 @@
     });
   }
 
+  function hasRasterBackground(el, getStyle) {
+    var st = null;
+    try {
+      st = getStyle(el);
+    } catch (e) {
+      st = null;
+    }
+    var bg = st && st.backgroundImage;
+    return !!bg && bg !== 'none' && isImageUrl(bg) && !isOnlySvg(bg);
+  }
+
   /**
    * Marks elements under root whose computed background is a raster image,
    * so the stylesheet can restore them. html and body are never marked:
@@ -90,22 +101,26 @@
     var el = rootEl;
     while (el && seen < max) {
       seen++;
-      if (el !== doc.documentElement && el !== doc.body && !el.hasAttribute(BG_ATTR)) {
-        var st = null;
-        try {
-          st = getStyle(el);
-        } catch (e) {
-          st = null;
-        }
-        var bg = st && st.backgroundImage;
-        if (bg && bg !== 'none' && isImageUrl(bg) && !isOnlySvg(bg)) {
-          el.setAttribute(BG_ATTR, '');
-          marked++;
-        }
+      if (el !== doc.documentElement && el !== doc.body && !el.hasAttribute(BG_ATTR) && hasRasterBackground(el, getStyle)) {
+        el.setAttribute(BG_ATTR, '');
+        marked++;
       }
       el = walker.nextNode();
     }
     return marked;
+  }
+
+  /**
+   * Checks one element again after its style or class changed: a lazy loader
+   * may have set its background image, or a slider may have removed it.
+   */
+  function updateBackground(el, getStyle) {
+    var doc = el.ownerDocument;
+    if (el === doc.documentElement || el === doc.body) return;
+    var marked = el.hasAttribute(BG_ATTR);
+    if (hasRasterBackground(el, getStyle) === marked) return;
+    if (marked) el.removeAttribute(BG_ATTR);
+    else el.setAttribute(BG_ATTR, '');
   }
 
   /** Removes every background marker. */
@@ -121,6 +136,7 @@
     MEDIA: MEDIA,
     buildCss: buildCss,
     markBackgrounds: markBackgrounds,
+    updateBackground: updateBackground,
     unmarkBackgrounds: unmarkBackgrounds
   };
 });

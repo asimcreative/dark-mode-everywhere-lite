@@ -97,6 +97,19 @@ test('a page that is already dark is left alone and remembered', async () => {
   assert.deepEqual(store.darkHosts, { 'example.com': true });
 });
 
+test('background images set later by a lazy loader or removed by a slider are followed', async () => {
+  const { doc } = await load(LIGHT + '<div id="lazy">Photo</div>');
+  const lazy = doc.getElementById('lazy');
+  const marked = () => lazy.hasAttribute('data-dark-mode-lite-bg');
+  await waitFor(() => doc.getElementById('hero').hasAttribute('data-dark-mode-lite-bg'));
+  assert.equal(marked(), false);
+  lazy.style.backgroundImage = 'url(/late.jpg)';
+  await waitFor(marked);
+  lazy.style.backgroundImage = 'none';
+  await waitFor(() => !marked());
+  assert.equal(doc.getElementById('hero').hasAttribute('data-dark-mode-lite-bg'), true, 'others stay marked');
+});
+
 test('the never list switches a site off, and list changes apply live', async () => {
   const { doc, chrome } = await load(LIGHT, { settings: { deny: ['*.example.com'] } });
   assert.equal(isOn(doc), false);
