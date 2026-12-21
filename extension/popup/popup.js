@@ -137,21 +137,28 @@
       ui.siteToggle.focus();
     });
 
+    const sliderValues = () => ({ brightness: Number(ui.brightness.value), contrast: Number(ui.contrast.value) });
+    const saveSliders = async () => {
+      clearTimeout(saveTimer);
+      settings = sites.setAdjust(await loadSettings(), state.host, sliderValues());
+      await saveSettings(settings);
+      recompute(settings);
+      showSliders(state.brightness, state.contrast, state.custom);
+    };
     const onSlide = () => {
-      const values = { brightness: Number(ui.brightness.value), contrast: Number(ui.contrast.value) };
+      const values = sliderValues();
       ui.brightnessValue.textContent = values.brightness + '%';
       ui.contrastValue.textContent = values.contrast + '%';
       send({ type: 'dml:preview', values });
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(async () => {
-        settings = sites.setAdjust(await loadSettings(), state.host, values);
-        await saveSettings(settings);
-        recompute(settings);
-        showSliders(state.brightness, state.contrast, state.custom);
-      }, SAVE_DELAY);
+      saveTimer = setTimeout(saveSliders, SAVE_DELAY);
     };
-    ui.brightness.addEventListener('input', onSlide);
-    ui.contrast.addEventListener('input', onSlide);
+    for (const slider of [ui.brightness, ui.contrast]) {
+      slider.addEventListener('input', onSlide);
+      // Letting go of the slider saves at once: a click on the page closes the
+      // popup, and a timer that is still waiting would never run.
+      slider.addEventListener('change', saveSliders);
+    }
 
     ui.resetAdjust.addEventListener('click', async () => {
       clearTimeout(saveTimer);
