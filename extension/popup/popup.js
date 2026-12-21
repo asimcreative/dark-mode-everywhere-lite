@@ -140,9 +140,13 @@
     const sliderValues = () => ({ brightness: Number(ui.brightness.value), contrast: Number(ui.contrast.value) });
     const saveSliders = async () => {
       clearTimeout(saveTimer);
-      settings = sites.setAdjust(await loadSettings(), state.host, sliderValues());
+      const values = sliderValues();
+      settings = sites.setAdjust(await loadSettings(), state.host, values);
       await saveSettings(settings);
       recompute(settings);
+      // A slider moved while this was saving: leave it alone, its own save follows.
+      const now = sliderValues();
+      if (now.brightness !== values.brightness || now.contrast !== values.contrast) return;
       showSliders(state.brightness, state.contrast, state.custom);
     };
     const onSlide = () => {

@@ -31,8 +31,14 @@ async function openPopup() {
   window.chrome = {
     storage: {
       local: {
-        get: async (key) => ({ [key]: store[key] }),
-        set: async (items) => void Object.assign(store, JSON.parse(JSON.stringify(items)))
+        get: async (key) => {
+          await flush();
+          return { [key]: store[key] };
+        },
+        set: async (items) => {
+          await flush();
+          Object.assign(store, JSON.parse(JSON.stringify(items)));
+        }
       }
     },
     tabs: {
@@ -70,8 +76,21 @@ test('letting go of a slider saves at once, before the popup can close', async (
   const { window, doc, store, slide } = await openPopup();
   slide('brightness', 80, 'input');
   slide('brightness', 80, 'change');
-  await flush();
+  for (let i = 0; i < 4; i++) await flush();
   window.close(); // what a click on the page does; pending timers die here
   assert.deepEqual(store.settings.siteAdjust, { 'example.com': { brightness: 80, contrast: 100 } });
   assert.equal(doc.getElementById('adjust-scope').textContent, 'Custom values for this site');
+});
+
+test('moving the second slider while the first one is being saved keeps both values', async () => {
+  const { window, doc, store, slide } = await openPopup();
+  slide('brightness', 80, 'input');
+  slide('brightness', 80, 'change');
+  await flush();
+  slide('contrast', 115, 'input');
+  slide('contrast', 115, 'change');
+  for (let i = 0; i < 8; i++) await flush();
+  assert.equal(doc.getElementById('contrast').value, '115', 'the slider does not jump back');
+  assert.deepEqual(store.settings.siteAdjust, { 'example.com': { brightness: 80, contrast: 115 } });
+  window.close();
 });
