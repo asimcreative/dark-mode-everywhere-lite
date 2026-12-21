@@ -1,6 +1,6 @@
 {
   "name": "dark-mode-everywhere-lite",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Lightweight dark mode extension for Chrome, Edge and Brave: per-site dark mode with smart image and video handling, brightness and contrast sliders, allow and deny lists and a keyboard shortcut. Leaves sites that are already dark alone.",
   "keywords": [

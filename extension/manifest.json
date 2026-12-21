@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Dark Mode Everywhere Lite",
   "short_name": "Dark Lite",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Lightweight dark mode for every site: keeps photos and video natural, skips sites already dark. Per-site lists, sliders, shortcut.",
   "author": "Muhammad Asim Saleem",
   "homepage_url": "https://github.com/asimcreative/dark-mode-everywhere-lite",
