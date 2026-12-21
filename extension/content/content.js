@@ -37,6 +37,7 @@
 
   var scanObserver = null;
   var scanQueue = [];
+  var changedEls = new Set();
   var scanTimer = 0;
   var themeTimer = 0;
 
@@ -150,6 +151,11 @@
     queue.forEach(function (node) {
       if (node.isConnected) filter.markBackgrounds(node, getStyle, 2000);
     });
+    var changed = Array.from(changedEls).slice(0, 2000);
+    changedEls.clear();
+    changed.forEach(function (el) {
+      if (el.isConnected) filter.updateBackground(el, getStyle);
+    });
   }
 
   function startScan() {
@@ -158,13 +164,15 @@
     scanTimer = setTimeout(flushScan, 0);
     scanObserver = new MutationObserver(function (records) {
       records.forEach(function (r) {
+        if (r.type === 'attributes') changedEls.add(r.target);
         for (var i = 0; i < r.addedNodes.length; i++) {
           if (r.addedNodes[i].nodeType === 1) scanQueue.push(r.addedNodes[i]);
         }
       });
-      if (scanQueue.length && !scanTimer) scanTimer = setTimeout(flushScan, SCAN_DEBOUNCE);
+      if ((scanQueue.length || changedEls.size) && !scanTimer) scanTimer = setTimeout(flushScan, SCAN_DEBOUNCE);
     });
-    scanObserver.observe(doc.documentElement, { childList: true, subtree: true });
+    // Lazy loaders and sliders set background images on elements that are already there.
+    scanObserver.observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   }
 
   function stopScan() {
@@ -174,6 +182,7 @@
     clearTimeout(scanTimer);
     scanTimer = 0;
     scanQueue = [];
+    changedEls.clear();
     filter.unmarkBackgrounds(doc);
   }
 
