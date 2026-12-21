@@ -93,6 +93,8 @@ async function pixel(page, x, y) {
 const isDarkOn = (page) => page.evaluate(() => document.documentElement.hasAttribute('data-dark-mode-lite'));
 const waitOn = (page) => page.waitForFunction(() => document.documentElement.hasAttribute('data-dark-mode-lite'), null, { timeout: 10000 });
 const waitOff = (page) => page.waitForFunction(() => !document.documentElement.hasAttribute('data-dark-mode-lite'), null, { timeout: 10000 });
+// The page changes before the popup hears back from it, so wait for the popup's text.
+const waitReason = (popup, text) => popup.waitForFunction((t) => document.getElementById('reason').textContent === t, text, { timeout: 10000 });
 
 async function main() {
   const server = await startServer();
@@ -203,6 +205,8 @@ async function main() {
     await popup.fill('#contrast', '115');
     await page.waitForFunction(() => getComputedStyle(document.documentElement).filter.includes('brightness(0.8) contrast(1.15)'));
     await popup.waitForFunction(() => !document.getElementById('reset-adjust').hidden);
+    // Each slider saves when it is released: wait for the second save.
+    await popup.waitForFunction(async () => (await chrome.storage.local.get('settings')).settings?.siteAdjust['light.test']?.contrast === 115);
     assert.deepEqual((await storage()).settings.siteAdjust, { 'light.test': { brightness: 80, contrast: 115 } });
     assert.equal(await popup.textContent('#adjust-scope'), 'Custom values for this site');
     step('sliders: brightness 80%, contrast 115% saved for light.test');
@@ -214,12 +218,12 @@ async function main() {
     // Site switch: off adds to "never dark", "use the default" removes it.
     await popup.click('#site-toggle');
     await waitOff(page);
+    await waitReason(popup, 'Off: on your "never dark" list (light.test).');
     assert.equal(await popup.isChecked('#site-toggle'), false);
-    assert.equal(await popup.textContent('#reason'), 'Off: on your "never dark" list (light.test).');
     assert.deepEqual((await storage()).settings.deny, ['light.test']);
     await popup.click('#use-default');
     await waitOn(page);
-    assert.equal(await popup.textContent('#reason'), 'On by default.');
+    await waitReason(popup, 'On by default.');
     assert.deepEqual((await storage()).settings.deny, []);
     step('popup site switch and "use the default" work');
 
@@ -227,7 +231,7 @@ async function main() {
     await popup.click('#enabled');
     await waitOff(page);
     assert.equal(await worker.evaluate(() => chrome.action.getBadgeText({})), 'OFF');
-    assert.equal(await popup.textContent('#reason'), 'Paused on every site.');
+    await waitReason(popup, 'Paused on every site.');
     await popup.click('#enabled');
     await waitOn(page);
     assert.equal(await worker.evaluate(() => chrome.action.getBadgeText({})), '');
