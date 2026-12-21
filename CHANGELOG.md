@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Fixed
 
 - Dark design detection ignored backgrounds written as `lab()`, `lch()` or `color(display-p3 ...)`. Chromium returns those from `getComputedStyle` as written, the color parser returned nothing for them, and such a background counted as transparent, so a dark site styled that way could be inverted to light. They are now converted to sRGB (within 1 step of what Chromium paints).
+- Popup: a brightness or contrast change was lost when the popup closed within 0.3 seconds of letting go of the slider, for example by clicking the page right away. The page kept showing the new values until the next reload. Letting go of a slider now saves at once.
 
 ## 1.0.1 - 2026-12-16
 
