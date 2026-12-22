@@ -168,6 +168,18 @@
   }
 
   /**
+   * The settings inside an exported file, cleaned up, or null when the data is
+   * not an export of this extension. A file whose "settings" is null, a list or
+   * not an object must not pass: it would reset every setting to its default.
+   */
+  function settingsFromExport(data, format) {
+    if (!data || typeof data !== 'object' || data.format !== format) return null;
+    var s = data.settings;
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+    return withDefaults(s);
+  }
+
+  /**
    * Should this page be dark? pageIsDark is true when the page already has a
    * dark design, false when it is light and null while that is not known yet.
    * Returns { enabled, reason, pattern? } where reason is one of
@@ -283,6 +295,7 @@
     matchScore: matchScore,
     findRule: findRule,
     withDefaults: withDefaults,
+    settingsFromExport: settingsFromExport,
     decide: decide,
     setSiteMode: setSiteMode,
     toggleSite: toggleSite,

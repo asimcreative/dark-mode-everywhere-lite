@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Options: importing a settings file whose `settings` entry is `null`, a list or not an object said "Settings imported" and silently reset every setting to its default. Such files are now refused with the "not a Dark Mode Lite settings export" message.
+
 ## 1.0.2 - 2026-12-21
 
 ### Fixed

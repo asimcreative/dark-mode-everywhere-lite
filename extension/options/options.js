@@ -185,8 +185,9 @@
       if (!file) return;
       try {
         const data = JSON.parse(await file.text());
-        if (!data || data.format !== EXPORT_FORMAT || typeof data.settings !== 'object') throw new Error('format');
-        await save(data.settings, 'Settings imported');
+        const imported = sites.settingsFromExport(data, EXPORT_FORMAT);
+        if (!imported) throw new Error('format');
+        await save(imported, 'Settings imported');
       } catch (err) {
         flash('That file is not a Dark Mode Lite settings export');
       }

@@ -157,3 +157,15 @@ test('describe explains each decision in plain words', () => {
   assert.equal(sites.describe({ reason: 'default-on' }), 'On by default.');
   assert.equal(sites.describe(null), '');
 });
+
+test('settingsFromExport accepts an export and rejects null, list or foreign settings', () => {
+  const fmt = 'dark-mode-everywhere-lite';
+  const ok = sites.settingsFromExport({ format: fmt, version: 1, settings: { brightness: 120, allow: ['a.com'] } }, fmt);
+  assert.equal(ok.brightness, 120);
+  assert.deepEqual(ok.allow, ['a.com']);
+  assert.equal(sites.settingsFromExport({ format: fmt, settings: null }, fmt), null);
+  assert.equal(sites.settingsFromExport({ format: fmt, settings: [] }, fmt), null);
+  assert.equal(sites.settingsFromExport({ format: fmt, settings: 'x' }, fmt), null);
+  assert.equal(sites.settingsFromExport({ format: 'other', settings: {} }, fmt), null);
+  assert.equal(sites.settingsFromExport(null, fmt), null);
+});
